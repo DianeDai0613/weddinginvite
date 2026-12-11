@@ -649,39 +649,39 @@
         return;
       }
 
-      if (typeof cloudbase === 'undefined') {
-        alert('网络组件仍在加载中，请稍等2秒后再点一次提交');
-        return;
-      }
-
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerText = '提交中...';
 
       try {
-        const app = cloudbase.init({ 
-          env: 'artificial-chicken-d8cvtd37b91fc',
-          region: 'ap-shanghai'
+        // 替换为你从 Formspree 复制的完整提交地址
+        const formUrl = 'https://' + 'formspree.io/f/你的表单ID';
+        
+        const res = await fetch(formUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            请柬版本: ver,
+            来宾姓名: name,
+            ...answers,
+            提交时间: new Date().toLocaleString('zh-CN')
+          })
         });
-        const auth = app.auth({ persistence: 'local' });
-        // 每次提交前确保匿名登录态有效，防止新域名跨域丢失凭证
-        const loginState = await auth.getLoginState();
-        if (!loginState) {
-          await auth.signInAnonymously();
+
+        if (res.ok) {
+          btn.innerText = '回执已提交，感谢见证！';
+          alert('提交成功！期待在婚礼上与您相见！');
+        } else {
+          throw new Error('HTTP ' + res.status);
         }
-        await app.database().collection('wedding').add({
-          version: ver,
-          name: name,
-          ...answers,
-          time: new Date().toLocaleString('zh-CN')
-        });
-        btn.innerText = '回执已提交，感谢见证！';
-        alert('提交成功！期待在婚礼上与您相见！');
       } catch (e) {
         console.error(e);
         btn.disabled = false;
         btn.innerText = '重新提交回执';
-        alert('提交失败，具体原因：' + (e.code || '') + ' ' + (e.message || JSON.stringify(e)));
+        alert('提交失败，具体原因：' + (e.message || '网络异常'));
       }
     }
   </script>
