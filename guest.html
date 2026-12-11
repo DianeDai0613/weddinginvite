@@ -43,7 +43,7 @@
       align-items: center;
     }
 
-    /* 渐显动效：默认可见保底，JS就绪后加上 .anim-ready 执行从上到下渐显，绝不隐形 */
+    /* 渐显动效：默认可见保底，JS就绪后加上 .anim-ready 执行从上到下渐显 */
     .anim-ready .fade-down {
       opacity: 0;
       transform: translateY(-20px);
@@ -152,7 +152,7 @@
       line-height: 1.05;
     }
 
-    /* 精准上下50%平分囍字（针对当前字形重心下移 82px，确保上下严格各占一半） */
+    /* 精准上下50%平分囍字（56px 黄金中线对齐） */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
@@ -174,7 +174,7 @@
       line-height: 260px;
       text-align: center;
       color: #d6c5b3;
-      transform: translateY(82px);
+      transform: translateY(56px);
     }
 
     /* ================= 第 2 页 ================= */
@@ -213,7 +213,7 @@
       text-align: center;
       color: #96191d;
       margin-top: -130px;
-      transform: translateY(82px);
+      transform: translateY(56px);
     }
 
     .p2-text-box {
@@ -363,9 +363,9 @@
       opacity: 0.9;
     }
 
-    /* ================= 第 7 页（尾页）：花朵去背融色 + 摇摆 ================= */
+    /* ================= 第 7 页（尾页）：背景色 #f1ece1 匹配插画纸底色，无边框融合 ================= */
     .page-end {
-      background-color: #ece3d2;
+      background-color: #f1ece1;
       position: relative;
       padding: 8vh 6% 4vh;
       display: flex;
@@ -400,13 +400,11 @@
       animation: swayFlower 5.5s ease-in-out infinite;
     }
 
-    /* 提高亮度与对比度并叠加正片叠底，彻底消除插画浅底方框边界 */
     .flower-wrap img {
       width: 100%;
       height: auto;
       display: block;
       mix-blend-mode: multiply;
-      filter: brightness(1.08) contrast(1.12);
     }
 
     @keyframes swayFlower {
@@ -422,7 +420,7 @@
       padding: 6px 18px;
       border: 1px solid #96191d;
       border-radius: 22px;
-      background: rgba(236, 227, 210, 0.9);
+      background: rgba(241, 236, 225, 0.9);
       white-space: nowrap;
       z-index: 10;
       margin-top: 1vh;
@@ -529,7 +527,6 @@
   </div>
 
   <script>
-    // 1. 音乐自动播放与微信唤醒
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
     let playing = false;
@@ -557,7 +554,6 @@
       window.addEventListener(ev, startAudio, { once: true, passive: true });
     });
 
-    // 2. 文字渐显动画（带双重保底，绝不隐形）
     if ('IntersectionObserver' in window) {
       document.body.classList.add('anim-ready');
       const io = new IntersectionObserver((entries) => {
@@ -569,7 +565,6 @@
         });
       }, { threshold: 0.05 });
       document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
-      // 1.8秒保底强制显示视口内元素
       setTimeout(() => {
         document.querySelectorAll('.fade-down').forEach(el => {
           const rect = el.getBoundingClientRect();
@@ -582,7 +577,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 3. 问卷点选逻辑（版本B：外地宾客接待）
     const answers = {
       count: '1人',
       hotel: '是，接受前一日住宿安排',
@@ -604,7 +598,6 @@
       });
     });
 
-    // 4. 提交至 Formspree
     async function handleSubmit(ver) {
       const name = document.getElementById('guestName').value.trim();
       if (!name) {
