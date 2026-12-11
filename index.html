@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>婚礼请柬 · 喜结连理 地久天长</title>
+  <style>
+    @font-face {
+      font-family: 'WeddingFont';
+      src: url('./font.ttf') format('truetype');
+      font-display: block;
+    }
+
+    /* 强制全站所有元素统一使用上传的自定义字体 */
+    *, *::before, *::after, input, button, a, p, div, span {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'WeddingFont', "STKaiti", "KaiTi", serif !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #96191d;
+      color: #1a1110;
+      overflow-x: hidden;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #96191d;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .page {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 文字随滑动屏幕渐渐出现（仅单向触发，防止重排导致页面跳动） */
+    .fade-down {
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 1.15s ease-out, transform 1.15s ease-out;
+    }
+    .fade-down.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .music-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #f5e6c8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      cursor: pointer;
+    }
+    .music-toggle.rotating {
+      animation: rotateMusic 4.5s linear infinite;
+    }
+    @keyframes rotateMusic {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ================= 第 1 页：照片放大 1.3 倍，囍字严格平分上半部分 ================= */
+    .page-1 {
+      background-color: #96191d;
+      padding-top: 6vh;
+      padding-bottom: 130px; /* 为底部半个囍字预留精准高度 */
+      justify-content: flex-start;
+    }
+
+    .p1-top-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      gap: 10px;
+      padding: 0 8px;
+    }
+
+    .vertical-couplet {
+      writing-mode: vertical-rl;
+      font-size: 62px;
+      letter-spacing: 6px;
+      color: #140d0c;
+      line-height: 1.05;
+    }
+
+    .quatrefoil-frame {
+      width: 150px;
+      height: 150px;
+      flex-shrink: 0;
+      background: #f5efe6;
+      clip-path: path('M 75,0 C 98,0 113,15 113,37 C 135,37 150,52 150,75 C 150,98 135,113 113,113 C 113,135 98,150 75,150 C 52,150 37,135 37,113 C 15,113 0,98 0,75 C 0,52 15,37 37,37 C 37,15 52,0 75,0 Z');
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quatrefoil-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transform: scale(1.3);
+      transform-origin: center center;
+    }
+
+    .p1-names-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 4vh;
+    }
+
+    .name-col {
+      writing-mode: vertical-rl;
+      font-size: 52px;
+      letter-spacing: 4px;
+      color: #140d0c;
+      line-height: 1.05;
+    }
+
+    .name-col span.role {
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .date-col {
+      writing-mode: vertical-rl;
+      font-size: 34px;
+      letter-spacing: 2px;
+      color: #140d0c;
+      opacity: 0.95;
+      line-height: 1.05;
+    }
+
+    /* 精准上下平分囍字容器（总高 260px，每页严格各占 130px，像素级对齐不偏移） */
+    .xi-half-box-top {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      height: 130px;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+
+    .xi-half-box-top span {
+      display: block;
+      width: 280px;
+      height: 260px;
+      font-size: 250px;
+      line-height: 260px;
+      text-align: center;
+      color: #d6c5b3;
+    }
+
+    /* ================= 第 2 页：囍字下半部分严格对齐，两列文字间隔 1 个字宽 ================= */
+    .page-2 {
+      background-color: #f6f1ea;
+      position: relative;
+      padding: 0;
+    }
+
+    .page-2-bg {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .xi-half-box-bottom {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      height: 130px;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+
+    .xi-half-box-bottom span {
+      display: block;
+      width: 280px;
+      height: 260px;
+      font-size: 250px;
+      line-height: 260px;
+      text-align: center;
+      color: #96191d;
+      margin-top: -130px; /* 精确上移一半高度，与第一页下半边缘严丝合缝拼接 */
+    }
+
+    .p2-text-box {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      color: #5e1114;
+      font-size: 40px;
+      line-height: 1.1;
+      letter-spacing: 2px;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1em;
+    }
+
+    .p2-text-box.fade-down {
+      transform: translate(-50%, -20px);
+    }
+    .p2-text-box.fade-down.show {
+      transform: translate(-50%, 0);
+    }
+
+    .p2-text-box p {
+      writing-mode: vertical-rl;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    /* ================= 第 3 页 & 第 4 页 ================= */
+    .page-3 {
+      background-color: #1a1110;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-3 img {
+      width: 100%;
+      height: 50vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .page-4 {
+      background-color: #0b0606;
+      height: 100vh;
+    }
+    .page-4 img {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ================= 第 5 / 第 6 页问卷（彻底杜绝点击闪跳） ================= */
+    .page-5 {
+      background-color: #96191d;
+      color: #f5e6c8;
+      padding: 8vh 6% 6vh;
+      justify-content: center;
+    }
+
+    .rsvp-box {
+      width: 100%;
+    }
+
+    .q-block {
+      margin-bottom: 30px;
+    }
+
+    .q-title {
+      font-size: 34px;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      color: #f5e6c8;
+      letter-spacing: 1px;
+    }
+
+    .q-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(245, 230, 200, 0.55);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 32px;
+      outline: none;
+    }
+
+    .q-input::placeholder {
+      color: rgba(245, 230, 200, 0.55);
+    }
+
+    .btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      min-width: 45%;
+      padding: 14px 12px;
+      border: 1.5px solid rgba(245, 230, 200, 0.65);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5e6c8;
+      font-size: 30px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+    }
+
+    .choice-btn.selected {
+      background: #f5e6c8 !important;
+      color: #96191d !important;
+      font-weight: bold;
+    }
+
+    .rsvp-submit {
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+      background: #f5e6c8;
+      color: #96191d;
+      border: none;
+      border-radius: 36px;
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    .rsvp-submit:disabled {
+      opacity: 0.95;
+    }
+
+    .rsvp-note {
+      text-align: center;
+      font-size: 28px;
+      margin-top: 22px;
+      color: #f5e6c8;
+      opacity: 0.9;
+    }
+
+    /* ================= 第 7 页（尾页）：透明抠图花朵 + 返回顶部缩小 0.7 倍 ================= */
+    .page-end {
+      background-color: #ece3d2;
+      position: relative;
+      padding: 8vh 6% 4vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .p-end-text {
+      width: 100%;
+      z-index: 5;
+      color: #8c1d20;
+      font-size: 31px;
+      line-height: 1.75;
+      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 2vh;
+    }
+
+    .p-end-text p {
+      margin-bottom: 8px;
+    }
+
+    .flower-wrap {
+      width: 68%;
+      max-width: 300px;
+      margin: auto auto 2vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: bottom center;
+      animation: swayFlower 5.5s ease-in-out infinite;
+    }
+
+    .flower-wrap canvas,
+    .flower-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes swayFlower {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    /* 原 28px 缩小 0.7 倍 -> 20px，外框同步缩小 0.7 倍 */
+    .back-top-link {
+      color: #96191d;
+      font-size: 20px;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 6px 18px;
+      border: 1px solid #96191d;
+      border-radius: 22px;
+      background: rgba(236, 227, 210, 0.9);
+      white-space: nowrap;
+      z-index: 10;
+      margin-top: 1vh;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
+  <div id="musicBtn" class="music-toggle" onclick="toggleAudio()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#f5e6c8">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+  </div>
+
+  <div class="wrapper" id="top">
+    <!-- 第 1 页 -->
+    <section class="page page-1">
+      <div class="p1-top-area">
+        <div class="vertical-couplet fade-down">喜结连理</div>
+        <div class="quatrefoil-frame">
+          <img src="./img1.jpg" alt="新人合照">
+        </div>
+        <div class="vertical-couplet fade-down">地久天长</div>
+      </div>
+
+      <div class="p1-names-area">
+        <div class="name-col fade-down"><span class="role">新娘</span>代罗衣</div>
+        <div class="date-col fade-down">二零二七年五月一日</div>
+        <div class="name-col fade-down"><span class="role">新郎</span>冯子晗</div>
+      </div>
+
+      <!-- 精准平分囍字上半部分 -->
+      <div class="xi-half-box-top"><span>囍</span></div>
+    </section>
+
+    <!-- 第 2 页 -->
+    <section class="page page-2">
+      <!-- 精准平分囍字下半部分 -->
+      <div class="xi-half-box-bottom"><span>囍</span></div>
+      <img class="page-2-bg" src="./img2.jpg" alt="合照背景">
+      <div class="p2-text-box fade-down">
+        <p>我们的成长之路有你相伴</p>
+        <p>我们的大喜之日也期待你的见证</p>
+      </div>
+    </section>
+
+    <!-- 第 3 页 -->
+    <section class="page page-3">
+      <img src="./img3.jpg" alt="古装单人照">
+      <img src="./img4.jpg" alt="古装执手礼">
+    </section>
+
+    <!-- 第 4 页 -->
+    <section class="page page-4">
+      <img src="./img5.jpg" alt="红金婚服照">
+    </section>
+
+    <!-- 第 5 页：仅保留前 2 题 -->
+    <section class="page page-5">
+      <div class="rsvp-box">
+        <div class="q-block fade-down">
+          <div class="q-title">1. 来宾姓名 / 称谓：</div>
+          <input type="text" id="guestName" class="q-input" placeholder="点击输入您的姓名或称谓">
+        </div>
+
+        <div class="q-block fade-down">
+          <div class="q-title">2. 来客数量（包括本人）：</div>
+          <div class="btn-grid" data-key="count">
+            <button type="button" class="choice-btn selected" data-val="1人">1人</button>
+            <button type="button" class="choice-btn" data-val="2人">2人</button>
+            <button type="button" class="choice-btn" data-val="3人">3人</button>
+            <button type="button" class="choice-btn" data-val="4人及以上">4人+</button>
+          </div>
+        </div>
+
+        <button type="button" class="rsvp-submit fade-down" id="submitBtn" onclick="handleSubmit('版本A-精简回执')">确认提交回执</button>
+        <div class="rsvp-note fade-down">如有疑问请私信 / 致电</div>
+      </div>
+    </section>
+
+    <!-- 第 7 页：像素级透明去背花朵 + 返回顶部缩小 0.7 倍 -->
+    <section class="page page-end">
+      <div class="p-end-text">
+        <p class="fade-down">你为我们驻足的这一天十分珍贵</p>
+        <p class="fade-down">我们的喜悦 愿能与你分享</p>
+        <p class="fade-down">许多年承蒙厚爱</p>
+        <p class="fade-down">心中感激</p>
+      </div>
+      <div class="flower-wrap">
+        <img id="flowerImg" src="./img6.jpg" alt="红罂粟花">
+      </div>
+      <button type="button" class="back-top-link fade-down" onclick="scrollToTop()">返回顶部</button>
+    </section>
+  </div>
+
+  <script>
+    // 1. 背景音乐
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('musicBtn');
+    let playing = false;
+
+    function startAudio() {
+      if (playing) return;
+      bgm.play().then(() => {
+        playing = true;
+        musicBtn.classList.add('rotating');
+      }).catch(() => {});
+    }
+
+    function toggleAudio() {
+      if (playing) {
+        bgm.pause();
+        playing = false;
+        musicBtn.classList.remove('rotating');
+      } else {
+        startAudio();
+      }
+    }
+
+    document.addEventListener('WeixinJSBridgeReady', startAudio, false);
+    ['touchstart', 'touchmove', 'scroll', 'click'].forEach(ev => {
+      window.addEventListener(ev, startAudio, { once: true, passive: true });
+    });
+
+    // 2. 文字随滑动渐渐出现（仅在滑入时触发显示，不反复移除以防重排闪跳）
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(item => {
+        if (item.isIntersecting) {
+          item.target.classList.add('show');
+          io.unobserve(item.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
+
+    // 3. 平滑返回顶部
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 4. 自动抠除花朵图片浅米色背景（转为透明 PNG Canvas）
+    (function removeFlowerBg() {
+      const img = document.getElementById('flowerImg');
+      if (!img) return;
+      const process = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          // 取左上角像素作为背景基准色
+          const bgR = d[0], bgG = d[1], bgB = d[2];
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+            if (diff < 55) {
+              d[i + 3] = 0; // 完全透明
+            } else if (diff < 85) {
+              d[i + 3] = Math.round(((diff - 55) / 30) * 255); // 边缘羽化抗锯齿
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          img.parentNode.replaceChild(canvas, img);
+        } catch (err) {
+          console.warn('Canvas抠图回退至正片叠底:', err);
+          img.style.mixBlendMode = 'multiply';
+        }
+      };
+      if (img.complete && img.naturalWidth > 0) process();
+      else img.onload = process;
+    })();
+
+    // 5. 问卷点选逻辑（彻底防止页面跳动）
+    const answers = {
+      count: '1人'
+    };
+
+    document.querySelectorAll('[data-key]').forEach(box => {
+      const key = box.getAttribute('data-key');
+      box.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const currentScrollY = window.scrollY;
+          box.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+          this.classList.add('selected');
+          answers[key] = this.getAttribute('data-val');
+          window.scrollTo(0, currentScrollY);
+        });
+      });
+    });
+
+    // 6. 提交回执至腾讯云开发数据库
+    const sdkScript = document.createElement('script');
+    sdkScript.src = 'https://' + 'static.cloudbase.net' + '/cloudbase-js-sdk/latest/cloudbase.full.js';
+    document.body.appendChild(sdkScript);
+
+    async function handleSubmit(ver) {
+      const name = document.getElementById('guestName').value.trim();
+      if (!name) {
+        alert('请先输入您的姓名或称谓');
+        return;
+      }
+
+      if (typeof cloudbase === 'undefined') {
+        alert('网络组件仍在加载中，请稍等2秒后再点一次提交');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = '提交中...';
+
+      try {
+        const app = cloudbase.init({ 
+          env: 'artificial-chicken-d8cvtd37b91fc',
+          region: 'ap-shanghai'
+        });
+        const auth = app.auth({ persistence: 'local' });
+        if (!auth.hasLoginState()) {
+          await auth.signInAnonymously();
+        }
+        await app.database().collection('wedding').add({
+          version: ver,
+          name: name,
+          ...answers,
+          time: new Date().toLocaleString('zh-CN')
+        });
+        btn.innerText = '回执已提交，感谢见证！';
+        alert('提交成功！期待在婚礼上与您相见！');
+      } catch (e) {
+        console.error(e);
+        btn.disabled = false;
+        btn.innerText = '重新提交回执';
+        alert('提交失败，具体原因：' + (e.code || '') + ' ' + (e.message || JSON.stringify(e)));
+      }
+    }
+  </script>
+</body>
+</html>
