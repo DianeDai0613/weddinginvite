@@ -14,6 +14,7 @@
     html {
       -webkit-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
+      overflow-anchor: none;
     }
 
     *, *::before, *::after, input, button, a, p, div, span {
@@ -23,6 +24,7 @@
       font-family: 'WeddingFont', "STKaiti", "KaiTi", serif !important;
       -webkit-tap-highlight-color: transparent;
       -webkit-text-size-adjust: 100% !important;
+      overflow-anchor: none;
     }
 
     body {
@@ -39,10 +41,12 @@
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
     }
 
+    /* 使用 100svh 锁定视口高度，杜绝微信地址栏伸缩导致页面高度突跳 */
     .page {
       position: relative;
       width: 100%;
       min-height: 100vh;
+      min-height: 100svh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -85,7 +89,7 @@
 
     .page-1 {
       background-color: #96191d;
-      padding-top: 6vh;
+      padding-top: 6svh;
       padding-bottom: 24.75vw;
       justify-content: flex-start;
     }
@@ -132,7 +136,7 @@
       align-items: center;
       justify-content: center;
       gap: 4.6vw;
-      margin-top: 4.5vh;
+      margin-top: 4.5svh;
     }
 
     .name-col {
@@ -157,7 +161,6 @@
       line-height: 1.05;
     }
 
-    /* 囍字缩小至原来的 75%（54vw × 24.75vw），严格位于两页正中间、上下相等 */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
@@ -186,16 +189,17 @@
       background-color: #f6f1ea;
       position: relative;
       padding: 0;
+      height: 100vh;
+      height: 100svh;
     }
 
     .page-2-bg {
       width: 100%;
-      height: 100vh;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* 囍字下半部同步缩小至 75%（7.5vw + 17.25vw = 24.75vw，上下严丝合缝） */
     .xi-half-box-bottom {
       position: absolute;
       top: 0;
@@ -249,15 +253,17 @@
       white-space: nowrap;
     }
 
+    /* 锁定第 3、4 页为固定 svh 高度，彻底消除点击重排时的高度变化跳动 */
     .page-3 {
       background-color: #1a1110;
       height: 100vh;
+      height: 100svh;
       display: flex;
       flex-direction: column;
     }
     .page-3 img {
       width: 100%;
-      height: 50vh;
+      height: 50%;
       object-fit: cover;
       display: block;
     }
@@ -265,18 +271,20 @@
     .page-4 {
       background-color: #0b0606;
       height: 100vh;
+      height: 100svh;
     }
     .page-4 img {
       width: 100%;
-      height: 100vh;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
 
+    /* ================= 问卷页：字体与按键全部缩小至原来的 70% ================= */
     .page-5 {
       background-color: #96191d;
       color: #f5e6c8;
-      padding: 6vh 6% 5vh;
+      padding: 6svh 6% 5svh;
       justify-content: center;
     }
 
@@ -329,7 +337,8 @@
       text-align: center;
       cursor: pointer;
       user-select: none;
-      outline: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .choice-btn.selected {
@@ -350,6 +359,7 @@
       font-weight: bold;
       letter-spacing: 0.4vw;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .rsvp-submit:disabled {
@@ -367,7 +377,7 @@
     .page-end {
       background-color: #ece3d2;
       position: relative;
-      padding: 8vh 4% 4vh;
+      padding: 8svh 4% 4svh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -382,7 +392,7 @@
       line-height: 1.85;
       letter-spacing: 0.2vw;
       text-align: center;
-      margin-bottom: 2vh;
+      margin-bottom: 2svh;
     }
 
     .p-end-text p {
@@ -393,7 +403,7 @@
     .flower-wrap {
       width: 68%;
       max-width: 300px;
-      margin: auto auto 2vh;
+      margin: auto auto 2svh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -424,7 +434,7 @@
       background: rgba(236, 227, 210, 0.9);
       white-space: nowrap;
       z-index: 10;
-      margin-top: 1vh;
+      margin-top: 1svh;
       cursor: pointer;
     }
   </style>
@@ -493,14 +503,14 @@
         <div class="q-block fade-down">
           <div class="q-title">2. 来客数量（包括本人）：</div>
           <div class="btn-grid" data-key="count">
-            <button type="button" class="choice-btn selected" data-val="1人">1人</button>
-            <button type="button" class="choice-btn" data-val="2人">2人</button>
-            <button type="button" class="choice-btn" data-val="3人">3人</button>
-            <button type="button" class="choice-btn" data-val="4人及以上">4人+</button>
+            <div class="choice-btn selected" data-val="1人">1人</div>
+            <div class="choice-btn" data-val="2人">2人</div>
+            <div class="choice-btn" data-val="3人">3人</div>
+            <div class="choice-btn" data-val="4人及以上">4人+</div>
           </div>
         </div>
 
-        <button type="button" class="rsvp-submit fade-down" id="submitBtn" onclick="handleSubmit('版本A-精简回执')">确认提交回执</button>
+        <div class="rsvp-submit fade-down" id="submitBtn" onclick="handleSubmit('版本A-精简回执')">确认提交回执</div>
         <div class="rsvp-note fade-down">如有疑问请私信 / 致电</div>
       </div>
     </section>
@@ -515,7 +525,7 @@
       <div class="flower-wrap">
         <img id="flowerImg" src="./img6.jpg" alt="红罂粟花">
       </div>
-      <button type="button" class="back-top-link fade-down" onclick="scrollToTop()">返回顶部</button>
+      <div class="back-top-link fade-down" onclick="scrollToTop()">返回顶部</div>
     </section>
   </div>
 
@@ -609,27 +619,29 @@
     document.querySelectorAll('[data-key]').forEach(box => {
       const key = box.getAttribute('data-key');
       box.querySelectorAll('.choice-btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          const currentScrollY = window.scrollY;
+        btn.addEventListener('click', function() {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+            document.activeElement.blur();
+          }
           box.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
           this.classList.add('selected');
           answers[key] = this.getAttribute('data-val');
-          window.scrollTo(0, currentScrollY);
         });
       });
     });
 
+    let isSubmitting = false;
     async function handleSubmit(ver) {
+      if (isSubmitting) return;
       const name = document.getElementById('guestName').value.trim();
       if (!name) {
         alert('请先输入您的姓名或称谓');
         return;
       }
 
+      isSubmitting = true;
       const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
+      btn.style.opacity = '0.7';
       btn.innerText = '提交中...';
 
       try {
@@ -649,6 +661,7 @@
         });
 
         if (res.ok) {
+          btn.style.opacity = '1';
           btn.innerText = '回执已提交，感谢见证！';
           alert('提交成功！期待在婚礼上与您相见！');
         } else {
@@ -656,7 +669,8 @@
         }
       } catch (e) {
         console.error(e);
-        btn.disabled = false;
+        isSubmitting = false;
+        btn.style.opacity = '1';
         btn.innerText = '重新提交回执';
         alert('提交失败，具体原因：' + (e.message || '网络异常'));
       }
