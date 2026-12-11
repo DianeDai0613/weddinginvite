@@ -22,7 +22,7 @@
       text-size-adjust: 100% !important;
     }
 
-    *, *::before, *::after, input, button, a, p, div, span {
+    *, *::before, *::after, input, button, a, p, div, span, label {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
@@ -31,7 +31,6 @@
       -webkit-text-size-adjust: 100% !important;
     }
 
-    /* 独立滚动容器：彻底隔绝微信 X5 内核软键盘收起/点击重绘导致的 body 滚动条跳动 */
     .wrapper {
       position: fixed;
       top: 0;
@@ -324,8 +323,13 @@
       gap: 2.1vw;
     }
 
-    /* 使用内阴影实现选中高亮，不触发背景重排 */
+    /* 纯 CSS 原生 radio + label 切换，零 JS 重排、零页面回滚 */
+    .radio-opt {
+      display: none;
+    }
+
     .choice-btn {
+      display: block;
       flex: 1;
       min-width: 45%;
       padding: 2.4vw 2.1vw;
@@ -338,11 +342,10 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: manipulation;
     }
 
-    .choice-btn.selected {
-      box-shadow: inset 0 0 0 100px #f5e6c8 !important;
+    .radio-opt:checked + .choice-btn {
+      background: #f5e6c8 !important;
       color: #96191d !important;
       font-weight: bold;
     }
@@ -363,7 +366,6 @@
       letter-spacing: 0.4vw;
       text-align: center;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .rsvp-note {
@@ -507,11 +509,18 @@
 
         <div class="q-block fade-down">
           <div class="q-title">2. 来客数量（包括本人）：</div>
-          <div class="btn-grid" data-key="count">
-            <div class="choice-btn selected" data-val="1人">1人</div>
-            <div class="choice-btn" data-val="2人">2人</div>
-            <div class="choice-btn" data-val="3人">3人</div>
-            <div class="choice-btn" data-val="4人及以上">4人+</div>
+          <div class="btn-grid">
+            <input type="radio" name="count" id="c1" class="radio-opt" value="1人" checked>
+            <label for="c1" class="choice-btn">1人</label>
+
+            <input type="radio" name="count" id="c2" class="radio-opt" value="2人">
+            <label for="c2" class="choice-btn">2人</label>
+
+            <input type="radio" name="count" id="c3" class="radio-opt" value="3人">
+            <label for="c3" class="choice-btn">3人</label>
+
+            <input type="radio" name="count" id="c4" class="radio-opt" value="4人及以上">
+            <label for="c4" class="choice-btn">4人+</label>
           </div>
         </div>
 
@@ -618,29 +627,6 @@
       else img.onload = process;
     })();
 
-    const answers = {
-      count: '1人'
-    };
-
-    document.querySelectorAll('[data-key]').forEach(box => {
-      const key = box.getAttribute('data-key');
-      box.querySelectorAll('.choice-btn').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          const savedScrollTop = scroller.scrollTop;
-          if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-            document.activeElement.blur();
-          }
-          box.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
-          this.classList.add('selected');
-          answers[key] = this.getAttribute('data-val');
-          scroller.scrollTop = savedScrollTop;
-          requestAnimationFrame(() => { scroller.scrollTop = savedScrollTop; });
-        });
-      });
-    });
-
     let isSubmitting = false;
     async function handleSubmit(ver) {
       if (isSubmitting) return;
@@ -649,6 +635,9 @@
         alert('请先输入您的姓名或称谓');
         return;
       }
+
+      const countEl = document.querySelector('input[name="count"]:checked');
+      const countVal = countEl ? countEl.value : '1人';
 
       isSubmitting = true;
       const btn = document.getElementById('submitBtn');
@@ -666,7 +655,7 @@
           body: JSON.stringify({
             请柬版本: ver,
             来宾姓名: name,
-            ...answers,
+            count: countVal,
             提交时间: new Date().toLocaleString('zh-CN')
           })
         });
@@ -689,3 +678,6 @@
   </script>
 </body>
 </html>
+
+
+
