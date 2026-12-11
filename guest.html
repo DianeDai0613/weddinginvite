@@ -22,7 +22,7 @@
       text-size-adjust: 100% !important;
     }
 
-    *, *::before, *::after, input, button, a, p, div, span, label {
+    *, *::before, *::after, input, button, a, p, div, span {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
@@ -323,13 +323,8 @@
       gap: 2.1vw;
     }
 
-    /* 纯 CSS 原生 radio + label 切换，零 JS 重排、零页面回滚 */
-    .radio-opt {
-      display: none;
-    }
-
+    /* 纯 div 按钮，无隐藏表单聚焦滚动，0 回滚 */
     .choice-btn {
-      display: block;
       flex: 1;
       min-width: 45%;
       padding: 2.4vw 2.1vw;
@@ -344,7 +339,7 @@
       -webkit-user-select: none;
     }
 
-    .radio-opt:checked + .choice-btn {
+    .choice-btn[data-active="1"] {
       background: #f5e6c8 !important;
       color: #96191d !important;
       font-weight: bold;
@@ -510,39 +505,26 @@
         <div class="q-block fade-down">
           <div class="q-title">2. 来客数量（包括本人）：</div>
           <div class="btn-grid">
-            <input type="radio" name="count" id="c1" class="radio-opt" value="1人" checked>
-            <label for="c1" class="choice-btn">1人</label>
-
-            <input type="radio" name="count" id="c2" class="radio-opt" value="2人">
-            <label for="c2" class="choice-btn">2人</label>
-
-            <input type="radio" name="count" id="c3" class="radio-opt" value="3人">
-            <label for="c3" class="choice-btn">3人</label>
-
-            <input type="radio" name="count" id="c4" class="radio-opt" value="4人及以上">
-            <label for="c4" class="choice-btn">4人+</label>
+            <div class="choice-btn" data-active="1" onclick="pickOpt('count', '1人', this)">1人</div>
+            <div class="choice-btn" data-active="0" onclick="pickOpt('count', '2人', this)">2人</div>
+            <div class="choice-btn" data-active="0" onclick="pickOpt('count', '3人', this)">3人</div>
+            <div class="choice-btn" data-active="0" onclick="pickOpt('count', '4人及以上', this)">4人+</div>
           </div>
         </div>
 
         <div class="q-block fade-down">
           <div class="q-title">3. 是否接受婚礼前一日住宿安排：</div>
           <div class="btn-grid">
-            <input type="radio" name="hotel" id="h1" class="radio-opt" value="是，接受前一日住宿安排" checked>
-            <label for="h1" class="choice-btn">接受住宿安排</label>
-
-            <input type="radio" name="hotel" id="h2" class="radio-opt" value="否，自行安排住宿">
-            <label for="h2" class="choice-btn">自行安排住宿</label>
+            <div class="choice-btn" data-active="1" onclick="pickOpt('hotel', '是，接受前一日住宿安排', this)">接受住宿安排</div>
+            <div class="choice-btn" data-active="0" onclick="pickOpt('hotel', '否，自行安排住宿', this)">自行安排住宿</div>
           </div>
         </div>
 
         <div class="q-block fade-down">
           <div class="q-title">4. 是否参与婚礼前一日接风宴：</div>
           <div class="btn-grid">
-            <input type="radio" name="welcomeMeal" id="w1" class="radio-opt" value="是，参与前一日接风宴" checked>
-            <label for="w1" class="choice-btn">参与接风宴</label>
-
-            <input type="radio" name="welcomeMeal" id="w2" class="radio-opt" value="否，不参与接风宴">
-            <label for="w2" class="choice-btn">暂不参与</label>
+            <div class="choice-btn" data-active="1" onclick="pickOpt('welcomeMeal', '是，参与前一日接风宴', this)">参与接风宴</div>
+            <div class="choice-btn" data-active="0" onclick="pickOpt('welcomeMeal', '否，不参与接风宴', this)">暂不参与</div>
           </div>
         </div>
 
@@ -649,6 +631,21 @@
       else img.onload = process;
     })();
 
+    const answers = {
+      count: '1人',
+      hotel: '是，接受前一日住宿安排',
+      welcomeMeal: '是，参与前一日接风宴'
+    };
+
+    function pickOpt(key, val, el) {
+      answers[key] = val;
+      const siblings = el.parentNode.children;
+      for (let i = 0; i < siblings.length; i++) {
+        siblings[i].setAttribute('data-active', '0');
+      }
+      el.setAttribute('data-active', '1');
+    }
+
     let isSubmitting = false;
     async function handleSubmit(ver) {
       if (isSubmitting) return;
@@ -657,10 +654,6 @@
         alert('请先输入您的姓名或称谓');
         return;
       }
-
-      const countEl = document.querySelector('input[name="count"]:checked');
-      const hotelEl = document.querySelector('input[name="hotel"]:checked');
-      const mealEl = document.querySelector('input[name="welcomeMeal"]:checked');
 
       isSubmitting = true;
       const btn = document.getElementById('submitBtn');
@@ -678,9 +671,7 @@
           body: JSON.stringify({
             请柬版本: ver,
             来宾姓名: name,
-            count: countEl ? countEl.value : '1人',
-            hotel: hotelEl ? hotelEl.value : '是，接受前一日住宿安排',
-            welcomeMeal: mealEl ? mealEl.value : '是，参与前一日接风宴',
+            ...answers,
             提交时间: new Date().toLocaleString('zh-CN')
           })
         });
@@ -703,5 +694,3 @@
   </script>
 </body>
 </html>
-
-
