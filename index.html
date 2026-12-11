@@ -175,6 +175,7 @@
       line-height: 260px;
       text-align: center;
       color: #d6c5b3;
+      transform: translateY(28px); /* 向下微调28px，让红白分界线精准切在囍字正中间 */
     }
 
     /* ================= 第 2 页：囍字下半部分严格对齐，两列文字间隔 1 个字宽 ================= */
@@ -212,7 +213,8 @@
       line-height: 260px;
       text-align: center;
       color: #96191d;
-      margin-top: -130px; /* 精确上移一半高度，与第一页下半边缘严丝合缝拼接 */
+      margin-top: -130px;
+      transform: translateY(28px); /* 同步向下微调28px，保证上下两半严丝合缝 */
     }
 
     .p2-text-box {
@@ -623,7 +625,7 @@
     sdkScript.src = 'https://' + 'static.cloudbase.net' + '/cloudbase-js-sdk/latest/cloudbase.full.js';
     document.body.appendChild(sdkScript);
 
-    async function handleSubmit(ver) {
+        async function handleSubmit(ver) {
       const name = document.getElementById('guestName').value.trim();
       if (!name) {
         alert('请先输入您的姓名或称谓');
@@ -645,9 +647,9 @@
           region: 'ap-shanghai'
         });
         const auth = app.auth({ persistence: 'local' });
-        if (!auth.hasLoginState()) {
-          await auth.signInAnonymously();
-        }
+        // 直接获取匿名登录凭证，确保新域名下 100% 携带有效 Token
+        await auth.signInAnonymously();
+        
         await app.database().collection('wedding').add({
           version: ver,
           name: name,
