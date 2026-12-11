@@ -11,12 +11,18 @@
       font-display: swap;
     }
 
+    html {
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+    }
+
     *, *::before, *::after, input, button, a, p, div, span {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
       font-family: 'WeddingFont', "STKaiti", "KaiTi", serif !important;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100% !important;
     }
 
     body {
@@ -55,10 +61,12 @@
 
     .music-toggle {
       position: fixed;
-      top: 18px;
-      right: 18px;
-      width: 36px;
-      height: 36px;
+      top: 4.5vw;
+      right: 4.5vw;
+      width: 9.2vw;
+      height: 9.2vw;
+      max-width: 40px;
+      max-height: 40px;
       border-radius: 50%;
       background: rgba(0, 0, 0, 0.35);
       border: 1.5px solid #f5e6c8;
@@ -75,11 +83,10 @@
       100% { transform: rotate(360deg); }
     }
 
-    /* ================= 第 1 页 ================= */
     .page-1 {
       background-color: #96191d;
       padding-top: 6vh;
-      padding-bottom: 130px;
+      padding-bottom: 33vw;
       justify-content: flex-start;
     }
 
@@ -88,21 +95,21 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      gap: 10px;
-      padding: 0 8px;
+      gap: 2.5vw;
+      padding: 0 2vw;
     }
 
     .vertical-couplet {
       writing-mode: vertical-rl;
-      font-size: 62px;
-      letter-spacing: 6px;
+      font-size: min(15.8vw, 72px);
+      letter-spacing: 1.5vw;
       color: #140d0c;
       line-height: 1.05;
     }
 
     .quatrefoil-frame {
-      width: 150px;
-      height: 150px;
+      width: min(38.5vw, 180px);
+      height: min(38.5vw, 180px);
       flex-shrink: 0;
       background: #f5efe6;
       clip-path: path('M 75,0 C 98,0 113,15 113,37 C 135,37 150,52 150,75 C 150,98 135,113 113,113 C 113,135 98,150 75,150 C 52,150 37,135 37,113 C 15,113 0,98 0,75 C 0,52 15,37 37,37 C 37,15 52,0 75,0 Z');
@@ -125,40 +132,39 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 4.6vw;
       margin-top: 4vh;
     }
 
     .name-col {
       writing-mode: vertical-rl;
-      font-size: 52px;
-      letter-spacing: 4px;
+      font-size: min(13.3vw, 60px);
+      letter-spacing: 1vw;
       color: #140d0c;
       line-height: 1.05;
     }
 
     .name-col span.role {
       display: inline-block;
-      margin-bottom: 14px;
+      margin-bottom: 3.5vw;
     }
 
     .date-col {
       writing-mode: vertical-rl;
-      font-size: 34px;
-      letter-spacing: 2px;
+      font-size: min(8.7vw, 40px);
+      letter-spacing: 0.5vw;
       color: #140d0c;
       opacity: 0.95;
       line-height: 1.05;
     }
 
-    /* 精准上下50%平分囍字 */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 280px;
-      height: 130px;
+      width: min(72vw, 330px);
+      height: min(33vw, 150px);
       overflow: hidden;
       pointer-events: none;
       user-select: none;
@@ -167,16 +173,15 @@
 
     .xi-half-box-top span {
       display: block;
-      width: 280px;
-      height: 260px;
-      font-size: 250px;
-      line-height: 260px;
+      width: min(72vw, 330px);
+      height: min(66vw, 300px);
+      font-size: min(64vw, 290px);
+      line-height: min(66vw, 300px);
       text-align: center;
       color: #d6c5b3;
-      transform: translateY(56px);
+      transform: translateY(min(22vw, 100px));
     }
 
-    /* ================= 第 2 页 ================= */
     .page-2 {
       background-color: #f6f1ea;
       position: relative;
@@ -195,8 +200,8 @@
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 280px;
-      height: 130px;
+      width: min(72vw, 330px);
+      height: min(33vw, 150px);
       overflow: hidden;
       pointer-events: none;
       user-select: none;
@@ -205,16 +210,15 @@
 
     .xi-half-box-bottom span {
       display: block;
-      width: 280px;
-      height: 260px;
-      font-size: 250px;
-      line-height: 260px;
+      width: min(72vw, 330px);
+      height: min(66vw, 300px);
+      font-size: min(64vw, 290px);
+      line-height: min(66vw, 300px);
       text-align: center;
       color: #96191d;
-      margin-top: -130px;
-      transform: translateY(56px);
+      margin-top: calc(-1 * min(33vw, 150px));
+      transform: translateY(min(22vw, 100px));
     }
-
     .p2-text-box {
       position: absolute;
       top: 25%;
@@ -222,9 +226,9 @@
       transform: translateX(-50%);
       z-index: 6;
       color: #5e1114;
-      font-size: 40px;
+      font-size: min(10.2vw, 46px);
       line-height: 1.1;
-      letter-spacing: 2px;
+      letter-spacing: 0.5vw;
       display: flex;
       flex-direction: row;
       justify-content: center;
@@ -245,7 +249,6 @@
       white-space: nowrap;
     }
 
-    /* ================= 第 3 页 & 第 4 页 ================= */
     .page-3 {
       background-color: #1a1110;
       height: 100vh;
@@ -270,7 +273,6 @@
       display: block;
     }
 
-    /* ================= 第 6 页：外地宾客接待问卷 ================= */
     .page-5 {
       background-color: #96191d;
       color: #f5e6c8;
@@ -283,25 +285,25 @@
     }
 
     .q-block {
-      margin-bottom: 30px;
+      margin-bottom: 7.5vw;
     }
 
     .q-title {
-      font-size: 34px;
+      font-size: min(8.7vw, 40px);
       line-height: 1.4;
-      margin-bottom: 14px;
+      margin-bottom: 3.5vw;
       color: #f5e6c8;
-      letter-spacing: 1px;
+      letter-spacing: 0.25vw;
     }
 
     .q-input {
       width: 100%;
-      padding: 14px 16px;
+      padding: 3.5vw 4vw;
       background: rgba(255, 255, 255, 0.12);
       border: 1.5px solid rgba(245, 230, 200, 0.55);
-      border-radius: 8px;
+      border-radius: 2vw;
       color: #fff;
-      font-size: 32px;
+      font-size: min(8.2vw, 38px);
       outline: none;
     }
 
@@ -312,18 +314,18 @@
     .btn-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 3vw;
     }
 
     .choice-btn {
       flex: 1;
       min-width: 45%;
-      padding: 14px 12px;
+      padding: 3.5vw 3vw;
       border: 1.5px solid rgba(245, 230, 200, 0.65);
-      border-radius: 8px;
+      border-radius: 2vw;
       background: rgba(255, 255, 255, 0.08);
       color: #f5e6c8;
-      font-size: 30px;
+      font-size: min(7.7vw, 36px);
       text-align: center;
       cursor: pointer;
       user-select: none;
@@ -338,15 +340,15 @@
 
     .rsvp-submit {
       width: 100%;
-      margin-top: 20px;
-      padding: 16px;
+      margin-top: 5vw;
+      padding: 4vw;
       background: #f5e6c8;
       color: #96191d;
       border: none;
-      border-radius: 36px;
-      font-size: 36px;
+      border-radius: 9vw;
+      font-size: min(9.2vw, 42px);
       font-weight: bold;
-      letter-spacing: 2px;
+      letter-spacing: 0.5vw;
       cursor: pointer;
     }
 
@@ -356,17 +358,16 @@
 
     .rsvp-note {
       text-align: center;
-      font-size: 28px;
-      margin-top: 22px;
+      font-size: min(7.2vw, 34px);
+      margin-top: 5.5vw;
       color: #f5e6c8;
       opacity: 0.9;
     }
 
-    /* ================= 第 7 页（尾页）：同 index.html 的 Canvas 透明去背 ================= */
     .page-end {
       background-color: #ece3d2;
       position: relative;
-      padding: 8vh 6% 4vh;
+      padding: 8vh 4% 4vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -377,15 +378,16 @@
       width: 100%;
       z-index: 5;
       color: #8c1d20;
-      font-size: 31px;
-      line-height: 1.75;
-      letter-spacing: 1px;
+      font-size: min(6.4vw, 32px);
+      line-height: 1.85;
+      letter-spacing: 0.2vw;
       text-align: center;
       margin-bottom: 2vh;
     }
 
     .p-end-text p {
-      margin-bottom: 8px;
+      margin-bottom: 2vw;
+      white-space: nowrap;
     }
 
     .flower-wrap {
@@ -413,12 +415,12 @@
 
     .back-top-link {
       color: #96191d;
-      font-size: 20px;
+      font-size: min(5.1vw, 24px);
       font-weight: bold;
       text-decoration: none;
-      padding: 6px 18px;
+      padding: 1.5vw 4.6vw;
       border: 1px solid #96191d;
-      border-radius: 22px;
+      border-radius: 5.5vw;
       background: rgba(236, 227, 210, 0.9);
       white-space: nowrap;
       z-index: 10;
@@ -576,7 +578,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 与 index.html 完全一致的 Canvas 自动透明抠图
     (function removeFlowerBg() {
       const img = document.getElementById('flowerImg');
       if (!img) return;
