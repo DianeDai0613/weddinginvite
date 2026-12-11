@@ -11,10 +11,15 @@
       font-display: swap;
     }
 
-    html {
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #96191d;
       -webkit-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
-      overflow-anchor: none;
     }
 
     *, *::before, *::after, input, button, a, p, div, span {
@@ -24,20 +29,20 @@
       font-family: 'WeddingFont', "STKaiti", "KaiTi", serif !important;
       -webkit-tap-highlight-color: transparent;
       -webkit-text-size-adjust: 100% !important;
-      overflow-anchor: none;
     }
 
-    body {
-      background-color: #96191d;
-      color: #1a1110;
-      overflow-x: hidden;
-    }
-
+    /* 独立滚动容器：彻底隔绝微信 X5 内核软键盘收起/点击重绘导致的 body 滚动条跳动 */
     .wrapper {
-      position: relative;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      margin: 0 auto;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       background-color: #96191d;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
     }
@@ -45,7 +50,7 @@
     .page {
       position: relative;
       width: 100%;
-      min-height: 100vh;
+      min-height: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -62,7 +67,6 @@
       transform: translateY(0);
     }
 
-    /* 改为 absolute 定位放在第一页右上角，彻底消除安卓微信 X5 内核 fixed 层重绘导致的页面闪跳 */
     .music-toggle {
       position: absolute;
       top: 4.5vw;
@@ -89,7 +93,7 @@
 
     .page-1 {
       background-color: #96191d;
-      padding-top: 6vh;
+      padding-top: 6%;
       padding-bottom: 24.75vw;
       justify-content: flex-start;
     }
@@ -136,7 +140,7 @@
       align-items: center;
       justify-content: center;
       gap: 4.6vw;
-      margin-top: 4.5vh;
+      margin-top: 5%;
     }
 
     .name-col {
@@ -189,7 +193,7 @@
       background-color: #f6f1ea;
       position: relative;
       padding: 0;
-      height: 100vh;
+      height: 100%;
     }
 
     .page-2-bg {
@@ -254,7 +258,7 @@
 
     .page-3 {
       background-color: #1a1110;
-      height: 100vh;
+      height: 100%;
       display: flex;
       flex-direction: column;
     }
@@ -267,7 +271,7 @@
 
     .page-4 {
       background-color: #0b0606;
-      height: 100vh;
+      height: 100%;
     }
     .page-4 img {
       width: 100%;
@@ -279,7 +283,7 @@
     .page-5 {
       background-color: #96191d;
       color: #f5e6c8;
-      padding: 6vh 6% 5vh;
+      padding: 8% 6% 6%;
       justify-content: center;
     }
 
@@ -320,6 +324,7 @@
       gap: 2.1vw;
     }
 
+    /* 使用内阴影实现选中高亮，不触发背景重排 */
     .choice-btn {
       flex: 1;
       min-width: 45%;
@@ -337,14 +342,15 @@
     }
 
     .choice-btn.selected {
-      background: #f5e6c8 !important;
+      box-shadow: inset 0 0 0 100px #f5e6c8 !important;
       color: #96191d !important;
       font-weight: bold;
     }
 
-    /* 恢复居中对齐 */
     .rsvp-submit {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
       margin-top: 3.5vw;
       padding: 2.8vw;
@@ -371,7 +377,7 @@
     .page-end {
       background-color: #ece3d2;
       position: relative;
-      padding: 8vh 4% 4vh;
+      padding: 10% 4% 6%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -386,7 +392,7 @@
       line-height: 1.85;
       letter-spacing: 0.2vw;
       text-align: center;
-      margin-bottom: 2vh;
+      margin-bottom: 3%;
     }
 
     .p-end-text p {
@@ -397,7 +403,7 @@
     .flower-wrap {
       width: 68%;
       max-width: 300px;
-      margin: auto auto 2vh;
+      margin: auto auto 3%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -418,6 +424,9 @@
     }
 
     .back-top-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: #96191d;
       font-size: min(5.1vw, 24px);
       font-weight: bold;
@@ -429,7 +438,7 @@
       white-space: nowrap;
       text-align: center;
       z-index: 10;
-      margin-top: 1vh;
+      margin-top: 2%;
       cursor: pointer;
     }
   </style>
@@ -542,6 +551,7 @@
   </div>
 
   <script>
+    const scroller = document.getElementById('top');
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
     let playing = false;
@@ -578,18 +588,18 @@
             io.unobserve(item.target);
           }
         });
-      }, { threshold: 0.05 });
+      }, { root: scroller, threshold: 0.05 });
       document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
       setTimeout(() => {
         document.querySelectorAll('.fade-down').forEach(el => {
           const rect = el.getBoundingClientRect();
           if (rect.top < window.innerHeight) el.classList.add('show');
         });
-      }, 1800);
+      }, 1500);
     }
 
     function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     (function removeFlowerBg() {
@@ -633,22 +643,19 @@
     document.querySelectorAll('[data-key]').forEach(box => {
       const key = box.getAttribute('data-key');
       box.querySelectorAll('.choice-btn').forEach(btn => {
-        const selectOption = function(e) {
+        btn.addEventListener('click', function(e) {
           e.preventDefault();
           e.stopPropagation();
-          const savedY = window.pageYOffset || document.documentElement.scrollTop;
+          const savedScrollTop = scroller.scrollTop;
           if (document.activeElement && document.activeElement.tagName === 'INPUT') {
             document.activeElement.blur();
           }
           box.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
           this.classList.add('selected');
           answers[key] = this.getAttribute('data-val');
-          setTimeout(() => {
-            window.scrollTo(0, savedY);
-          }, 10);
-        };
-        btn.addEventListener('touchend', selectOption, { passive: false });
-        btn.addEventListener('click', selectOption);
+          scroller.scrollTop = savedScrollTop;
+          requestAnimationFrame(() => { scroller.scrollTop = savedScrollTop; });
+        });
       });
     });
 
