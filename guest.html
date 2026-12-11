@@ -95,14 +95,14 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      gap: 2.5vw;
+      gap: 3vw;
       padding: 0 2vw;
     }
 
     .vertical-couplet {
       writing-mode: vertical-rl;
-      font-size: min(15.8vw, 72px);
-      letter-spacing: 1.5vw;
+      font-size: min(12.6vw, 60px);
+      letter-spacing: 1.2vw;
       color: #140d0c;
       line-height: 1.05;
     }
@@ -111,22 +111,20 @@
       width: min(38.5vw, 180px);
       height: min(38.5vw, 180px);
       flex-shrink: 0;
-      background: #f5efe6;
-      clip-path: path('M 75,0 C 98,0 113,15 113,37 C 135,37 150,52 150,75 C 150,98 135,113 113,113 C 113,135 98,150 75,150 C 52,150 37,135 37,113 C 15,113 0,98 0,75 C 0,52 15,37 37,37 C 37,15 52,0 75,0 Z');
+      background: #96191d;
+      -webkit-clip-path: url(#quatrefoilClip);
+      clip-path: url(#quatrefoilClip);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* 照片右移并放大1.38倍，彻底填满花窗不露白边 */
     .quatrefoil-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 62% 22%;
-      transform: scale(1.38);
-      transform-origin: center center;
+      object-position: center 15%;
     }
 
     .p1-names-area {
@@ -134,32 +132,31 @@
       align-items: center;
       justify-content: center;
       gap: 4.6vw;
-      margin-top: 4vh;
+      margin-top: 4.5vh;
     }
 
     .name-col {
       writing-mode: vertical-rl;
-      font-size: min(13.3vw, 60px);
-      letter-spacing: 1vw;
+      font-size: min(10.6vw, 50px);
+      letter-spacing: 0.8vw;
       color: #140d0c;
       line-height: 1.05;
     }
 
     .name-col span.role {
       display: inline-block;
-      margin-bottom: 3.5vw;
+      margin-bottom: 3vw;
     }
 
     .date-col {
       writing-mode: vertical-rl;
-      font-size: min(8.7vw, 40px);
-      letter-spacing: 0.5vw;
+      font-size: min(7vw, 34px);
+      letter-spacing: 0.4vw;
       color: #140d0c;
       opacity: 0.95;
       line-height: 1.05;
     }
 
-    /* 跨页大囍字上半部（15vw + 18vw = 33vw，上下严格50%平分） */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
@@ -181,7 +178,7 @@
       line-height: 66vw;
       text-align: center;
       color: #d6c5b3;
-      transform: translateY(15vw);
+      transform: translateY(10vw);
     }
 
     .page-2 {
@@ -197,7 +194,6 @@
       display: block;
     }
 
-    /* 跨页大囍字下半部（纯vw写法，全机型100%兼容不失效） */
     .xi-half-box-bottom {
       position: absolute;
       top: 0;
@@ -219,7 +215,7 @@
       line-height: 66vw;
       text-align: center;
       color: #96191d;
-      transform: translateY(-18vw);
+      transform: translateY(-23vw);
     }
     .p2-text-box {
       position: absolute;
@@ -432,6 +428,14 @@
   </style>
 </head>
 <body>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <clipPath id="quatrefoilClip" clipPathUnits="objectBoundingBox">
+        <path d="M 0.5,0 C 0.653,0 0.753,0.1 0.753,0.247 C 0.9,0.247 1,0.347 1,0.5 C 1,0.653 0.9,0.753 0.753,0.753 C 0.753,0.9 0.653,1 0.5,1 C 0.347,1 0.247,0.9 0.247,0.753 C 0.1,0.753 0,0.653 0,0.5 C 0,0.347 0.1,0.247 0.247,0.247 C 0.247,0.1 0.347,0 0.5,0 Z" />
+      </clipPath>
+    </defs>
+  </svg>
 
   <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
   <div id="musicBtn" class="music-toggle" onclick="toggleAudio()">
