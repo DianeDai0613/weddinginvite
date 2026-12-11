@@ -86,7 +86,7 @@
     .page-1 {
       background-color: #96191d;
       padding-top: 6vh;
-      padding-bottom: 33vw;
+      padding-bottom: 24.75vw;
       justify-content: flex-start;
     }
 
@@ -157,13 +157,14 @@
       line-height: 1.05;
     }
 
+    /* 囍字缩小至原来的 75%（54vw × 24.75vw），严格位于两页正中间、上下相等 */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 72vw;
-      height: 33vw;
+      width: 54vw;
+      height: 24.75vw;
       overflow: hidden;
       pointer-events: none;
       user-select: none;
@@ -172,13 +173,13 @@
 
     .xi-half-box-top span {
       display: block;
-      width: 72vw;
-      height: 66vw;
-      font-size: 64vw;
-      line-height: 66vw;
+      width: 54vw;
+      height: 49.5vw;
+      font-size: 48vw;
+      line-height: 49.5vw;
       text-align: center;
       color: #d6c5b3;
-      transform: translateY(10vw);
+      transform: translateY(7.5vw);
     }
 
     .page-2 {
@@ -194,13 +195,14 @@
       display: block;
     }
 
+    /* 囍字下半部同步缩小至 75%（7.5vw + 17.25vw = 24.75vw，上下严丝合缝） */
     .xi-half-box-bottom {
       position: absolute;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 72vw;
-      height: 33vw;
+      width: 54vw;
+      height: 24.75vw;
       overflow: hidden;
       pointer-events: none;
       user-select: none;
@@ -209,13 +211,13 @@
 
     .xi-half-box-bottom span {
       display: block;
-      width: 72vw;
-      height: 66vw;
-      font-size: 64vw;
-      line-height: 66vw;
+      width: 54vw;
+      height: 49.5vw;
+      font-size: 48vw;
+      line-height: 49.5vw;
       text-align: center;
       color: #96191d;
-      transform: translateY(-23vw);
+      transform: translateY(-17.25vw);
     }
     .p2-text-box {
       position: absolute;
@@ -271,7 +273,6 @@
       display: block;
     }
 
-    /* ================= 问卷页：字体与按键全部缩小至原来的 70% ================= */
     .page-5 {
       background-color: #96191d;
       color: #f5e6c8;
