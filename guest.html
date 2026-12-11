@@ -43,7 +43,6 @@
       align-items: center;
     }
 
-    /* 渐显动效：默认可见保底，JS就绪后加上 .anim-ready 执行从上到下渐显 */
     .anim-ready .fade-down {
       opacity: 0;
       transform: translateY(-20px);
@@ -152,7 +151,7 @@
       line-height: 1.05;
     }
 
-    /* 精准上下50%平分囍字（56px 黄金中线对齐） */
+    /* 精准上下50%平分囍字 */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
@@ -363,9 +362,9 @@
       opacity: 0.9;
     }
 
-    /* ================= 第 7 页（尾页）：背景色 #f1ece1 匹配插画纸底色，无边框融合 ================= */
+    /* ================= 第 7 页（尾页）：同 index.html 的 Canvas 透明去背 ================= */
     .page-end {
-      background-color: #f1ece1;
+      background-color: #ece3d2;
       position: relative;
       padding: 8vh 6% 4vh;
       display: flex;
@@ -400,11 +399,11 @@
       animation: swayFlower 5.5s ease-in-out infinite;
     }
 
+    .flower-wrap canvas,
     .flower-wrap img {
       width: 100%;
       height: auto;
       display: block;
-      mix-blend-mode: multiply;
     }
 
     @keyframes swayFlower {
@@ -420,7 +419,7 @@
       padding: 6px 18px;
       border: 1px solid #96191d;
       border-radius: 22px;
-      background: rgba(241, 236, 225, 0.9);
+      background: rgba(236, 227, 210, 0.9);
       white-space: nowrap;
       z-index: 10;
       margin-top: 1vh;
@@ -520,7 +519,7 @@
         <p class="fade-down">心中感激</p>
       </div>
       <div class="flower-wrap">
-        <img src="./img6.jpg" alt="红罂粟花">
+        <img id="flowerImg" src="./img6.jpg" alt="红罂粟花">
       </div>
       <button type="button" class="back-top-link fade-down" onclick="scrollToTop()">返回顶部</button>
     </section>
@@ -576,6 +575,39 @@
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // 与 index.html 完全一致的 Canvas 自动透明抠图
+    (function removeFlowerBg() {
+      const img = document.getElementById('flowerImg');
+      if (!img) return;
+      const process = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          ctx.drawImage(img, 0, 0);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          const bgR = d[0], bgG = d[1], bgB = d[2];
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+            if (diff < 55) {
+              d[i + 3] = 0;
+            } else if (diff < 85) {
+              d[i + 3] = Math.round(((diff - 55) / 30) * 255);
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          img.parentNode.replaceChild(canvas, img);
+        } catch (err) {
+          img.style.mixBlendMode = 'multiply';
+        }
+      };
+      if (img.complete && img.naturalWidth > 0) process();
+      else img.onload = process;
+    })();
 
     const answers = {
       count: '1人',
