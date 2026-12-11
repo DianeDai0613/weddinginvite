@@ -8,10 +8,9 @@
     @font-face {
       font-family: 'WeddingFont';
       src: url('./font.ttf') format('truetype');
-      font-display: block;
+      font-display: swap;
     }
 
-    /* 强制全站所有元素统一使用上传的自定义字体 */
     *, *::before, *::after, input, button, a, p, div, span {
       margin: 0;
       padding: 0;
@@ -44,13 +43,13 @@
       align-items: center;
     }
 
-    /* 文字随滑动屏幕渐渐出现（仅单向触发，防止重排导致页面跳动） */
-    .fade-down {
+    /* 渐显动效：默认可见保底，JS就绪后加上 .anim-ready 执行从上到下渐显，绝不隐形 */
+    .anim-ready .fade-down {
       opacity: 0;
       transform: translateY(-20px);
-      transition: opacity 1.15s ease-out, transform 1.15s ease-out;
+      transition: opacity 1.1s ease-out, transform 1.1s ease-out;
     }
-    .fade-down.show {
+    .anim-ready .fade-down.show {
       opacity: 1;
       transform: translateY(0);
     }
@@ -77,11 +76,11 @@
       100% { transform: rotate(360deg); }
     }
 
-    /* ================= 第 1 页：照片放大 1.3 倍，囍字严格平分上半部分 ================= */
+    /* ================= 第 1 页 ================= */
     .page-1 {
       background-color: #96191d;
       padding-top: 6vh;
-      padding-bottom: 130px; /* 为底部半个囍字预留精准高度 */
+      padding-bottom: 130px;
       justify-content: flex-start;
     }
 
@@ -153,7 +152,7 @@
       line-height: 1.05;
     }
 
-    /* 精准上下平分囍字容器（总高 260px，每页严格各占 130px，像素级对齐不偏移） */
+    /* 精准上下50%平分囍字（针对当前字形重心下移 82px，确保上下严格各占一半） */
     .xi-half-box-top {
       position: absolute;
       bottom: 0;
@@ -175,10 +174,10 @@
       line-height: 260px;
       text-align: center;
       color: #d6c5b3;
-      transform: translateY(28px); /* 向下微调28px，让红白分界线精准切在囍字正中间 */
+      transform: translateY(82px);
     }
 
-    /* ================= 第 2 页：囍字下半部分严格对齐，两列文字间隔 1 个字宽 ================= */
+    /* ================= 第 2 页 ================= */
     .page-2 {
       background-color: #f6f1ea;
       position: relative;
@@ -214,7 +213,7 @@
       text-align: center;
       color: #96191d;
       margin-top: -130px;
-      transform: translateY(28px); /* 同步向下微调28px，保证上下两半严丝合缝 */
+      transform: translateY(82px);
     }
 
     .p2-text-box {
@@ -234,10 +233,10 @@
       gap: 1em;
     }
 
-    .p2-text-box.fade-down {
+    .anim-ready .p2-text-box.fade-down {
       transform: translate(-50%, -20px);
     }
-    .p2-text-box.fade-down.show {
+    .anim-ready .p2-text-box.fade-down.show {
       transform: translate(-50%, 0);
     }
 
@@ -272,7 +271,7 @@
       display: block;
     }
 
-    /* ================= 第 5 / 第 6 页问卷（彻底杜绝点击闪跳） ================= */
+    /* ================= 第 6 页：外地宾客接待问卷 ================= */
     .page-5 {
       background-color: #96191d;
       color: #f5e6c8;
@@ -364,7 +363,7 @@
       opacity: 0.9;
     }
 
-    /* ================= 第 7 页（尾页）：透明抠图花朵 + 返回顶部缩小 0.7 倍 ================= */
+    /* ================= 第 7 页（尾页）：花朵去背融色 + 摇摆 ================= */
     .page-end {
       background-color: #ece3d2;
       position: relative;
@@ -401,11 +400,13 @@
       animation: swayFlower 5.5s ease-in-out infinite;
     }
 
-    .flower-wrap canvas,
+    /* 提高亮度与对比度并叠加正片叠底，彻底消除插画浅底方框边界 */
     .flower-wrap img {
       width: 100%;
       height: auto;
       display: block;
+      mix-blend-mode: multiply;
+      filter: brightness(1.08) contrast(1.12);
     }
 
     @keyframes swayFlower {
@@ -413,7 +414,6 @@
       50% { transform: rotate(2.5deg); }
     }
 
-    /* 原 28px 缩小 0.7 倍 -> 20px，外框同步缩小 0.7 倍 */
     .back-top-link {
       color: #96191d;
       font-size: 20px;
@@ -440,7 +440,6 @@
   </div>
 
   <div class="wrapper" id="top">
-    <!-- 第 1 页 -->
     <section class="page page-1">
       <div class="p1-top-area">
         <div class="vertical-couplet fade-down">喜结连理</div>
@@ -456,13 +455,10 @@
         <div class="name-col fade-down"><span class="role">新郎</span>冯子晗</div>
       </div>
 
-      <!-- 精准平分囍字上半部分 -->
       <div class="xi-half-box-top"><span>囍</span></div>
     </section>
 
-    <!-- 第 2 页 -->
     <section class="page page-2">
-      <!-- 精准平分囍字下半部分 -->
       <div class="xi-half-box-bottom"><span>囍</span></div>
       <img class="page-2-bg" src="./img2.jpg" alt="合照背景">
       <div class="p2-text-box fade-down">
@@ -471,18 +467,15 @@
       </div>
     </section>
 
-    <!-- 第 3 页 -->
     <section class="page page-3">
       <img src="./img3.jpg" alt="古装单人照">
       <img src="./img4.jpg" alt="古装执手礼">
     </section>
 
-    <!-- 第 4 页 -->
     <section class="page page-4">
       <img src="./img5.jpg" alt="红金婚服照">
     </section>
 
-    <!-- 第 6 页：外地宾客接待问卷（4题保持不变） -->
     <section class="page page-5">
       <div class="rsvp-box">
         <div class="q-block fade-down">
@@ -521,7 +514,6 @@
       </div>
     </section>
 
-    <!-- 第 7 页 -->
     <section class="page page-end">
       <div class="p-end-text">
         <p class="fade-down">你为我们驻足的这一天十分珍贵</p>
@@ -530,15 +522,14 @@
         <p class="fade-down">心中感激</p>
       </div>
       <div class="flower-wrap">
-        <img id="flowerImg" src="./img6.jpg" alt="红罂粟花">
+        <img src="./img6.jpg" alt="红罂粟花">
       </div>
       <button type="button" class="back-top-link fade-down" onclick="scrollToTop()">返回顶部</button>
     </section>
   </div>
 
   <script>
-    // 1. 背景音乐
-    <script>
+    // 1. 音乐自动播放与微信唤醒
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
     let playing = false;
@@ -566,52 +557,32 @@
       window.addEventListener(ev, startAudio, { once: true, passive: true });
     });
 
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(item => {
-        if (item.isIntersecting) {
-          item.target.classList.add('show');
-          io.unobserve(item.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
+    // 2. 文字渐显动画（带双重保底，绝不隐形）
+    if ('IntersectionObserver' in window) {
+      document.body.classList.add('anim-ready');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(item => {
+          if (item.isIntersecting) {
+            item.target.classList.add('show');
+            io.unobserve(item.target);
+          }
+        });
+      }, { threshold: 0.05 });
+      document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
+      // 1.8秒保底强制显示视口内元素
+      setTimeout(() => {
+        document.querySelectorAll('.fade-down').forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight) el.classList.add('show');
+        });
+      }, 1800);
+    }
 
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    (function removeFlowerBg() {
-      const img = document.getElementById('flowerImg');
-      if (!img) return;
-      const process = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          ctx.drawImage(img, 0, 0);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const d = imgData.data;
-          const bgR = d[0], bgG = d[1], bgB = d[2];
-          for (let i = 0; i < d.length; i += 4) {
-            const r = d[i], g = d[i + 1], b = d[i + 2];
-            const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-            if (diff < 55) {
-              d[i + 3] = 0;
-            } else if (diff < 85) {
-              d[i + 3] = Math.round(((diff - 55) / 30) * 255);
-            }
-          }
-          ctx.putImageData(imgData, 0, 0);
-          img.parentNode.replaceChild(canvas, img);
-        } catch (err) {
-          img.style.mixBlendMode = 'multiply';
-        }
-      };
-      if (img.complete && img.naturalWidth > 0) process();
-      else img.onload = process;
-    })();
-
+    // 3. 问卷点选逻辑（版本B：外地宾客接待）
     const answers = {
       count: '1人',
       hotel: '是，接受前一日住宿安排',
@@ -633,6 +604,7 @@
       });
     });
 
+    // 4. 提交至 Formspree
     async function handleSubmit(ver) {
       const name = document.getElementById('guestName').value.trim();
       if (!name) {
