@@ -549,7 +549,6 @@
       window.addEventListener(ev, startAudio, { once: true, passive: true });
     });
 
-    // 2. 文字随滑动渐渐出现（仅在滑入时触发显示，不反复移除以防重排闪跳）
     const io = new IntersectionObserver((entries) => {
       entries.forEach(item => {
         if (item.isIntersecting) {
@@ -560,12 +559,10 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.fade-down').forEach(el => io.observe(el));
 
-    // 3. 平滑返回顶部
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 4. 自动抠除花朵图片浅米色背景（转为透明 PNG Canvas）
     (function removeFlowerBg() {
       const img = document.getElementById('flowerImg');
       if (!img) return;
@@ -578,21 +575,19 @@
           ctx.drawImage(img, 0, 0);
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const d = imgData.data;
-          // 取左上角像素作为背景基准色
           const bgR = d[0], bgG = d[1], bgB = d[2];
           for (let i = 0; i < d.length; i += 4) {
             const r = d[i], g = d[i + 1], b = d[i + 2];
             const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
             if (diff < 55) {
-              d[i + 3] = 0; // 完全透明
+              d[i + 3] = 0;
             } else if (diff < 85) {
-              d[i + 3] = Math.round(((diff - 55) / 30) * 255); // 边缘羽化抗锯齿
+              d[i + 3] = Math.round(((diff - 55) / 30) * 255);
             }
           }
           ctx.putImageData(imgData, 0, 0);
           img.parentNode.replaceChild(canvas, img);
         } catch (err) {
-          console.warn('Canvas抠图回退至正片叠底:', err);
           img.style.mixBlendMode = 'multiply';
         }
       };
@@ -600,7 +595,6 @@
       else img.onload = process;
     })();
 
-    // 5. 问卷点选逻辑（彻底防止页面跳动）
     const answers = {
       count: '1人'
     };
@@ -620,12 +614,7 @@
       });
     });
 
-    // 6. 提交回执至腾讯云开发数据库
-    const sdkScript = document.createElement('script');
-    sdkScript.src = 'https://' + 'static.cloudbase.net' + '/cloudbase-js-sdk/latest/cloudbase.full.js';
-    document.body.appendChild(sdkScript);
-
-        async function handleSubmit(ver) {
+    async function handleSubmit(ver) {
       const name = document.getElementById('guestName').value.trim();
       if (!name) {
         alert('请先输入您的姓名或称谓');
@@ -637,9 +626,7 @@
       btn.innerText = '提交中...';
 
       try {
-        // 替换为你从 Formspree 复制的完整提交地址
-        const formUrl = 'https://' + 'formspree.io/f/你的表单ID';
-        
+        const formUrl = 'https://' + 'formspree.io/f/' + 'xnpvpnnj';
         const res = await fetch(formUrl, {
           method: 'POST',
           headers: {
